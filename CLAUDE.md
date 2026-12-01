@@ -40,3 +40,9 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 ## Open items (to be decided with the user)
 - Admin styles live in the `.admin`-scoped section at the end of `app/globals.css` (modern light look); the public store stays brutalist
 - Additional pages (TBD)
+- **Shopper profiles and local features (future, NOT approved yet; plan and ask before any work):**
+  - Customer accounts/profiles where shoppers list foods they like and dislike.
+  - Find items on sale near them, with a map and directions (geolocation).
+  - Show current market prices in the surrounding area.
+  - Connect to local community farmers.
+  - To settle first: shopper login and per-user security rules; location privacy (use location only with permission, avoid storing exact addresses); maps/directions provider and its cost; where sale and market-price data comes from (the biggest unknown); a farmer sign-up/listing flow verified by an admin; how likes/dislikes affect what is shown. Suggested phases: (a) accounts and preferences, (b) map with farmers and stores, (c) prices and sales, (d) farmer portal.
