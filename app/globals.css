@@ -1,0 +1,21 @@
+/*
+ * app/globals.css
+ *
+ * Purpose: global stylesheet for the whole Exotic Fruit Store site.
+ * It is imported once in app/layout.tsx, so every page gets these styles.
+ *
+ * Status: intentionally EMPTY of rules for now. The sections below are
+ * placeholders; add the actual styles once the look has been decided.
+ */
+
+/* ---- Page (body and the <main> wrapper) ---- */
+/* Page-wide settings such as font, background color and content width go here. */
+
+/* ---- Headings (<h1> site title, <h2> fruit names) ---- */
+/* Heading sizes, colors and spacing go here. */
+
+/* ---- Fruit blocks (each <section> in app/page.tsx) ---- */
+/* Spacing, borders and layout of each fruit block go here. */
+
+/* ---- Text (<p> origin, description, price, stock status) ---- */
+/* Paragraph colors and sizes go here. */
