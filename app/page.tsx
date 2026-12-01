@@ -2,7 +2,7 @@
  * app/page.tsx
  *
  * Purpose: the front page ("/") of the Exotic Fruit Store. It lists every
- * fruit from the mock data as a plain block (an image, a heading and
+ * fruit from the database as a plain block (an image, a heading and
  * paragraphs). Each block is a link: clicking it opens that fruit's product
  * page (/fruits/<id>).
  * This is a Server Component (the App Router default), so it needs no
@@ -18,13 +18,17 @@
 import Image from "next/image";
 // Next.js link component: navigates to another page without a full reload.
 import Link from "next/link";
-// Mock fruit data (swap this import's source for a database later).
-import { fruits } from "@/data/fruits";
+// Reads the fruit list from the Supabase database.
+import { getFruits } from "@/data/fruits";
 // Helper that formats a number like 4.5 as "$4.50".
 import { formatPrice } from "@/lib/formatPrice";
 
 // The component Next.js renders for the "/" route.
-export default function Home() {
+// `async` because it waits for the database to return the fruits.
+export default async function Home() {
+  // Load every fruit from the database (cached, see data/fruits.ts).
+  const fruits = await getFruits();
+
   return (
     // `page` class: wrapper around all the content.
     <main className="page">

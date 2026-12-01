@@ -22,8 +22,9 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - `components/` – shared UI pieces (SiteHeader, AddToCart, QuantityStepper, CheckoutView)
 - `context/CartContext.tsx` – in-memory shopping cart shared across pages
 - `public/fruits/` – one SVG illustration per fruit
-- `data/fruits.ts` – mock fruit data and the `Fruit` type (the one place to swap for a database later)
-- `lib/` – small helpers, e.g. `formatPrice.ts` ($4.50 formatting)
+- `data/fruits.ts` – the `Fruit` type and cached Supabase reads (`getFruits`, `getFruitById`)
+- `lib/` – small helpers, e.g. `formatPrice.ts` ($4.50 formatting); `lib/supabase/` – Supabase client helpers
+- `supabase/schema.sql` – table, security policies, storage bucket; `supabase/seed.sql` – starting fruits (both run manually in Supabase, schema first)
 
 ## Commands
 - `npm run dev` – start dev server at http://localhost:3000
@@ -31,6 +32,6 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - `npx tsc --noEmit` – type check
 
 ## Open items (to be decided with the user)
-- Database choice (TBD). Always ask the user which database to use; never pick one yourself or install database tooling (e.g. Supabase plugin) before they choose.
+- Admin panel (Phase 2): login, list, create, edit, delete, image upload. Needs approval.
 - Styling look: colors, fonts, layout (TBD; the stylesheet exists but is empty)
 - Additional pages (TBD)

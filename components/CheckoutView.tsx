@@ -24,8 +24,9 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 // Shared quantity control.
 import QuantityStepper from "@/components/QuantityStepper";
-// Fruit lookup (to turn cart lines into names, prices and images).
-import { getFruitById } from "@/data/fruits";
+// The Fruit type only (type imports are erased at build time, so no database
+// code is pulled into the browser).
+import type { Fruit } from "@/data/fruits";
 // Price formatter ($4.50).
 import { formatPrice } from "@/lib/formatPrice";
 // Helpers that tidy and check the card fields.
@@ -46,7 +47,10 @@ type FormErrors = {
 };
 
 // The checkout component.
-export default function CheckoutView() {
+// `fruits` is the full list loaded from the database by the checkout page
+// (a browser component cannot query the database itself); it is used to turn
+// cart lines into names, prices and images.
+export default function CheckoutView({ fruits }: { fruits: Fruit[] }) {
   // Cart contents and the actions to change them.
   const { items, setQuantity, removeItem, clearCart } = useCart();
 
@@ -63,7 +67,8 @@ export default function CheckoutView() {
 
   // Turn each cart line into the full fruit info, skipping any unknown ids.
   const lines = items.flatMap((item) => {
-    const fruit = getFruitById(item.fruitId);
+    // Find the fruit in the list passed in by the page.
+    const fruit = fruits.find((f) => f.id === item.fruitId);
     return fruit ? [{ fruit, quantity: item.quantity }] : [];
   });
 

@@ -1,15 +1,20 @@
 /**
  * data/fruits.ts
  *
- * Purpose: the single source of mock fruit data for the Exotic Fruit Store,
- * plus the `Fruit` type that describes one fruit and a lookup helper.
+ * Purpose: the single place the app gets fruit data from. It defines the
+ * `Fruit` type used everywhere and two functions that read fruits from the
+ * Supabase Postgres database (`fruits` table, see supabase/schema.sql).
  *
- * Why it lives here: this is the ONE place to swap for a real database later.
- * Pages import `fruits` and `getFruitById` from this file, so replacing its
- * contents with a database query will not require changes anywhere else.
+ * Why it lives here: pages import `getFruits` and `getFruitById` from this
+ * file only, so database details (column names, caching) stay in one place.
  */
 
-// Describes the shape of one fruit in the store.
+// Tells Next.js how long to keep results and lets us name them for refreshing.
+import { cacheLife, cacheTag } from "next/cache";
+// Builds a read-only Supabase client for anonymous visitors.
+import { createPublicClient } from "@/lib/supabase/public";
+
+// Describes the shape of one fruit in the store (as the pages use it).
 export type Fruit = {
   // Unique identifier; used as the React `key` and in the product page URL
   // (for example /fruits/3).
@@ -24,7 +29,7 @@ export type Fruit = {
   // Longer, descriptive product detail (taste, how to eat it, how to store
   // it); shown on the product page.
   details: string;
-  // Path of the fruit's illustration inside the public/ folder.
+  // Image location: a site path such as "/fruits/mango.svg".
   image: string;
   // Price in US dollars as a plain number (4.5 means $4.50). Formatted for
   // display by `formatPrice` in lib/formatPrice.ts.
@@ -33,85 +38,75 @@ export type Fruit = {
   inStock: boolean;
 };
 
-// Mock list of exotic fruits. Replace with a database query once one is chosen.
-export const fruits: Fruit[] = [
-  {
-    id: 1,
-    name: "Dragon Fruit",
-    origin: "Vietnam",
-    description:
-      "Bright pink skin with white, speckled flesh. Mildly sweet and refreshing, like a cross between kiwi and pear.",
-    details:
-      "Dragon fruit, also called pitaya, grows on a climbing cactus and flowers only at night. Slice it in half and scoop out the cool, crunchy flesh with a spoon; the tiny black seeds are edible. Serve it chilled for the best flavor. Store uncut fruit in the refrigerator for up to a week.",
-    image: "/fruits/dragon-fruit.svg",
-    price: 5.5,
-    inStock: true,
-  },
-  {
-    id: 2,
-    name: "Mango",
-    origin: "India",
-    description:
-      "Juicy golden flesh with a rich, tropical sweetness. One of the most popular fruits in the world.",
-    details:
-      "Ripe mangoes give slightly when pressed and smell sweet near the stem. Cut the flesh away from the large flat stone in cheeks, then score and scoop, or slice it into strips. Eat it fresh, blend it into smoothies, or add it to salsa. Keep unripe mangoes at room temperature and move ripe ones to the refrigerator.",
-    image: "/fruits/mango.svg",
-    price: 3.25,
-    inStock: true,
-  },
-  {
-    id: 3,
-    name: "Passion Fruit",
-    origin: "Brazil",
-    description:
-      "Wrinkled purple shell filled with tangy, fragrant pulp and crunchy seeds.",
-    details:
-      "The best passion fruit is heavy for its size with a deeply wrinkled skin; wrinkles mean the pulp inside is ripe and sweet. Cut it open and spoon out the juicy, seed-filled pulp. It is excellent over yogurt, in drinks, or stirred into desserts. Store at room temperature until wrinkled, then refrigerate.",
-    image: "/fruits/passion-fruit.svg",
-    price: 2.75,
-    inStock: true,
-  },
-  {
-    id: 4,
-    name: "Lychee",
-    origin: "China",
-    description:
-      "Rough red shell hiding translucent white flesh that is sweet and floral.",
-    details:
-      "Lychees are best eaten fresh: peel away the bumpy shell, enjoy the pearly flesh, and discard the large glossy seed. The flavor is sweet and floral, a little like grape and rose. They keep for about a week in the refrigerator, and are lovely chilled or in fruit salads and cocktails.",
-    image: "/fruits/lychee.svg",
-    price: 6.0,
-    inStock: false,
-  },
-  {
-    id: 5,
-    name: "Rambutan",
-    origin: "Malaysia",
-    description:
-      "Hairy red outside, soft and grape-like inside, with a gently sweet and creamy taste.",
-    details:
-      "The name rambutan comes from the Malay word for hair, after its soft spiky shell. Break the skin with your thumbnail, pop out the translucent fruit, and avoid the seed in the middle. Its taste is mildly sweet and creamy. Eat soon after buying, or refrigerate for a few days.",
-    image: "/fruits/rambutan.svg",
-    price: 6.5,
-    inStock: true,
-  },
-  {
-    id: 6,
-    name: "Durian",
-    origin: "Thailand",
-    description:
-      "The famously pungent 'king of fruits' with spiky husk and custard-like, intensely rich flesh.",
-    details:
-      "Durian is famous for its powerful smell, which many people find unforgettable. Inside the thorny husk is rich, custard-like flesh with notes of sweet cream, almond and caramel. Open it carefully with gloves, eat it fresh, and keep it sealed in the refrigerator, because the aroma travels. Not allowed in many hotels and trains!",
-    image: "/fruits/durian.svg",
-    price: 18.0,
-    inStock: false,
-  },
-];
+// Describes one row exactly as the database returns it (snake_case columns).
+type FruitRow = {
+  id: number;
+  name: string;
+  origin: string;
+  description: string;
+  details: string;
+  image_url: string;
+  price: number;
+  in_stock: boolean;
+};
+
+// The database columns we ask for (everything the pages need).
+const COLUMNS = "id, name, origin, description, details, image_url, price, in_stock";
+
+// Converts a database row into the `Fruit` shape the pages use.
+function toFruit(row: FruitRow): Fruit {
+  return {
+    id: row.id,
+    name: row.name,
+    origin: row.origin,
+    description: row.description,
+    details: row.details,
+    // Database column `image_url` becomes the `image` field.
+    image: row.image_url,
+    // `numeric` can arrive as a string in some setups, so force a number.
+    price: Number(row.price),
+    // Database column `in_stock` becomes `inStock`.
+    inStock: row.in_stock,
+  };
+}
+
+// Returns every fruit, oldest first (the same order as the old mock list).
+export async function getFruits(): Promise<Fruit[]> {
+  // Cache the result so the database is not hit on every visit.
+  "use cache";
+  // Tag it "fruits" so the admin panel can refresh it after an edit (Phase 2).
+  cacheTag("fruits");
+  // Re-check the database at least every few minutes.
+  cacheLife("minutes");
+
+  const { data, error } = await createPublicClient()
+    .from("fruits1")
+    .select(COLUMNS)
+    .order("id", { ascending: true });
+
+  // Surface database problems instead of silently showing an empty store.
+  if (error) throw new Error(`Could not load fruits: ${error.message}`);
+  return (data as FruitRow[]).map(toFruit);
+}
 
 // Finds one fruit by its id, or returns undefined when there is no such fruit.
-// Used by the product page and the checkout page.
-export function getFruitById(id: number): Fruit | undefined {
-  // `find` returns the first fruit whose id matches the one asked for.
-  return fruits.find((fruit) => fruit.id === id);
+// Used by the product page.
+export async function getFruitById(id: number): Promise<Fruit | undefined> {
+  // Same caching setup as getFruits; the id is part of the cache key.
+  "use cache";
+  cacheTag("fruits");
+  cacheLife("minutes");
+
+  // A non-numeric URL like /fruits/abc gives NaN: treat it as "not found".
+  if (!Number.isInteger(id)) return undefined;
+
+  const { data, error } = await createPublicClient()
+    .from("fruits1")
+    .select(COLUMNS)
+    .eq("id", id)
+    // maybeSingle returns null (not an error) when no row matches.
+    .maybeSingle();
+
+  if (error) throw new Error(`Could not load fruit ${id}: ${error.message}`);
+  return data ? toFruit(data as FruitRow) : undefined;
 }
