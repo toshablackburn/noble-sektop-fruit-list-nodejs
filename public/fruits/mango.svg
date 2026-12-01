@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <!-- Illustration of a mango: a rounded dark red fruit with a gray highlight and a black leaf.
+       Flat colors and thick black outlines to match the site's brutalist style. -->
+  <title id="title">Mango</title>
+  <desc id="desc">A rounded dark red mango with a black leaf on top.</desc>
+
+  <!-- Concrete-gray background with a thick black frame -->
+  <rect width="400" height="400" fill="#c9c9c9" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Fruit body: a lopsided oval shape -->
+  <path d="M105 245 C85 150 165 90 255 110 C335 128 335 230 275 290 C215 350 130 340 105 245 Z"
+        fill="#8b0000" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- Gray highlight on the fruit -->
+  <path d="M140 230 C135 180 175 140 215 140" fill="none" stroke="#8a8a8a" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Short stem -->
+  <path d="M250 110 L262 75" stroke="#0a0a0a" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Black leaf -->
+  <path d="M262 78 C285 40 335 38 355 55 C335 90 295 100 262 78 Z"
+        fill="#0a0a0a" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round"/>
+</svg>

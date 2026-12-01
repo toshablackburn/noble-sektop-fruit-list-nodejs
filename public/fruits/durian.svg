@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <!-- Illustration of a durian: a gray oval husk covered in dark red thorns.
+       Flat colors and thick black outlines to match the site's brutalist style. -->
+  <title id="title">Durian</title>
+  <desc id="desc">A gray oval fruit covered in dark red triangular thorns.</desc>
+
+  <!-- Concrete-gray background with a thick black frame -->
+  <rect width="400" height="400" fill="#c9c9c9" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Black stem on top -->
+  <rect x="188" y="55" width="24" height="60" fill="#0a0a0a"/>
+
+  <!-- Gray husk -->
+  <ellipse cx="200" cy="225" rx="140" ry="115" fill="#8a8a8a" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Dark red thorns: triangles scattered over the husk -->
+  <g fill="#8b0000" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round">
+    <path d="M105 205 L125 160 L145 205 Z"/>
+    <path d="M165 175 L185 130 L205 175 Z"/>
+    <path d="M225 175 L245 130 L265 175 Z"/>
+    <path d="M280 205 L300 160 L320 205 Z"/>
+    <path d="M85 265 L105 220 L125 265 Z"/>
+    <path d="M140 250 L160 205 L180 250 Z"/>
+    <path d="M190 260 L210 215 L230 260 Z"/>
+    <path d="M245 250 L265 205 L285 250 Z"/>
+    <path d="M295 270 L315 225 L335 270 Z"/>
+    <path d="M125 315 L145 270 L165 315 Z"/>
+    <path d="M185 325 L205 280 L225 325 Z"/>
+    <path d="M245 315 L265 270 L285 315 Z"/>
+  </g>
+</svg>

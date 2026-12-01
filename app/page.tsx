@@ -2,11 +2,22 @@
  * app/page.tsx
  *
  * Purpose: the front page ("/") of the Exotic Fruit Store. It lists every
- * fruit from the mock data as a plain block (a heading plus paragraphs).
+ * fruit from the mock data as a plain block (an image, a heading and
+ * paragraphs). Each block is a link: clicking it opens that fruit's product
+ * page (/fruits/<id>).
  * This is a Server Component (the App Router default), so it needs no
  * "use client" and runs only on the server.
+ *
+ * Each element has a class name so app/globals.css can style it:
+ *   page, site-title, fruit-link, fruit, fruit-image, fruit-name,
+ *   fruit-origin, fruit-description, fruit-price, fruit-stock
+ *   (plus in-stock or out-of-stock on the stock line).
  */
 
+// Next.js image component (optimized, with required alt text).
+import Image from "next/image";
+// Next.js link component: navigates to another page without a full reload.
+import Link from "next/link";
 // Mock fruit data (swap this import's source for a database later).
 import { fruits } from "@/data/fruits";
 // Helper that formats a number like 4.5 as "$4.50".
@@ -15,25 +26,47 @@ import { formatPrice } from "@/lib/formatPrice";
 // The component Next.js renders for the "/" route.
 export default function Home() {
   return (
-    <main>
-      {/* Page title */}
-      <h1>Exotic Fruit Store</h1>
+    // `page` class: wrapper around all the content.
+    <main className="page">
+      {/* Page title; `site-title` class styles it */}
+      <h1 className="site-title">Exotic Fruit Store</h1>
 
       {/* One plain block per fruit (deliberately NOT a bullet list). */}
       {fruits.map((fruit) => (
+        // The whole block is a link to the fruit's product page.
         // `key` helps React track each item; the fruit id is unique.
-        <section key={fruit.id}>
-          {/* Fruit name */}
-          <h2>{fruit.name}</h2>
-          {/* Where the fruit comes from */}
-          <p>Origin: {fruit.origin}</p>
-          {/* Taste and appearance */}
-          <p>{fruit.description}</p>
-          {/* Price shown as $0.00 */}
-          <p>Price: {formatPrice(fruit.price)}</p>
-          {/* Availability, based on the inStock flag */}
-          <p>{fruit.inStock ? "In stock" : "Out of stock"}</p>
-        </section>
+        <Link
+          key={fruit.id}
+          href={`/fruits/${fruit.id}`}
+          className="fruit-link"
+        >
+          {/* `fruit` class styles each fruit block. */}
+          <section className="fruit">
+            {/* Illustration of the fruit */}
+            <Image
+              src={fruit.image}
+              alt={fruit.name}
+              width={400}
+              height={400}
+              className="fruit-image"
+            />
+            {/* Fruit name */}
+            <h2 className="fruit-name">{fruit.name}</h2>
+            {/* Where the fruit comes from */}
+            <p className="fruit-origin">Origin: {fruit.origin}</p>
+            {/* Taste and appearance */}
+            <p className="fruit-description">{fruit.description}</p>
+            {/* Price shown as $0.00 */}
+            <p className="fruit-price">Price: {formatPrice(fruit.price)}</p>
+            {/* Availability, based on the inStock flag. The extra class
+                (in-stock or out-of-stock) lets the two states look different. */}
+            <p
+              className={`fruit-stock ${fruit.inStock ? "in-stock" : "out-of-stock"}`}
+            >
+              {fruit.inStock ? "In stock" : "Out of stock"}
+            </p>
+          </section>
+        </Link>
       ))}
     </main>
   );

@@ -2,15 +2,19 @@
  * app/layout.tsx
  *
  * Purpose: the root layout that wraps every page in the app. It renders the
- * <html> and <body> tags once and sets the page title shown in the browser tab.
- * It also loads the global stylesheet (app/globals.css), which is currently
- * empty of rules until the look of the site is decided.
+ * <html> and <body> tags once, sets the page title shown in the browser tab,
+ * loads the global stylesheet (app/globals.css), provides the shopping cart to
+ * every page, and shows the site header (home link and cart link).
  */
 
 // Type for the metadata object (title, description) Next.js puts in <head>.
 import type { Metadata } from "next";
 // Global stylesheet applied to every page; importing it here loads it once.
 import "./globals.css";
+// Shares the in-memory shopping cart with every page below it.
+import { CartProvider } from "@/context/CartContext";
+// The bar at the top of every page.
+import SiteHeader from "@/components/SiteHeader";
 
 // Title and description used for the browser tab and search engines.
 export const metadata: Metadata = {
@@ -24,8 +28,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // `lang="en"` tells browsers and screen readers the page language.
     <html lang="en">
-      {/* The current page is rendered inside the body. */}
-      <body>{children}</body>
+      <body>
+        {/* The cart provider wraps everything so the header and every page
+            can read and change the cart. */}
+        <CartProvider>
+          {/* Header shown at the top of every page */}
+          <SiteHeader />
+          {/* The current page is rendered here. */}
+          {children}
+        </CartProvider>
+      </body>
     </html>
   );
 }

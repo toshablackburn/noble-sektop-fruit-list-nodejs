@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <!-- Illustration of a dragon fruit: a dark red oval body with gray scale leaves.
+       Flat colors and thick black outlines to match the site's brutalist style. -->
+  <title id="title">Dragon fruit</title>
+  <desc id="desc">A dark red oval fruit with gray pointed scales.</desc>
+
+  <!-- Concrete-gray background with a thick black frame -->
+  <rect width="400" height="400" fill="#c9c9c9" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Gray scale leaves: top, left side and right side -->
+  <g fill="#8a8a8a" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round">
+    <path d="M170 95 L200 25 L230 95 Z"/>
+    <path d="M100 170 L35 135 L105 235 Z"/>
+    <path d="M300 170 L365 135 L295 235 Z"/>
+    <path d="M110 280 L40 285 L120 325 Z"/>
+    <path d="M290 280 L360 285 L280 325 Z"/>
+  </g>
+
+  <!-- Dark red body of the fruit -->
+  <ellipse cx="200" cy="225" rx="105" ry="140" fill="#8b0000" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Black seed speckles on the body -->
+  <g fill="#0a0a0a">
+    <circle cx="170" cy="180" r="6"/>
+    <circle cx="225" cy="165" r="6"/>
+    <circle cx="200" cy="225" r="6"/>
+    <circle cx="150" cy="260" r="6"/>
+    <circle cx="245" cy="255" r="6"/>
+    <circle cx="195" cy="300" r="6"/>
+  </g>
+</svg>

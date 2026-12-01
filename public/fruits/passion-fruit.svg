@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <!-- Illustration of a passion fruit cut in half: dark red shell, light rind, gray pulp, black seeds.
+       Flat colors and thick black outlines to match the site's brutalist style. -->
+  <title id="title">Passion fruit</title>
+  <desc id="desc">A halved passion fruit showing a dark red shell, gray pulp and black seeds.</desc>
+
+  <!-- Concrete-gray background with a thick black frame -->
+  <rect width="400" height="400" fill="#c9c9c9" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Outer shell -->
+  <circle cx="200" cy="200" r="140" fill="#8b0000" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Light inner rind -->
+  <circle cx="200" cy="200" r="105" fill="#ececec" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Gray pulp -->
+  <circle cx="200" cy="200" r="78" fill="#8a8a8a" stroke="#0a0a0a" stroke-width="6"/>
+
+  <!-- Black seeds scattered in the pulp -->
+  <g fill="#0a0a0a">
+    <ellipse cx="170" cy="170" rx="9" ry="13" transform="rotate(-30 170 170)"/>
+    <ellipse cx="225" cy="165" rx="9" ry="13" transform="rotate(25 225 165)"/>
+    <ellipse cx="200" cy="205" rx="9" ry="13"/>
+    <ellipse cx="160" cy="225" rx="9" ry="13" transform="rotate(35 160 225)"/>
+    <ellipse cx="240" cy="228" rx="9" ry="13" transform="rotate(-35 240 228)"/>
+    <ellipse cx="200" cy="248" rx="9" ry="13"/>
+  </g>
+</svg>

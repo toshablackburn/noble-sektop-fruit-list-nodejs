@@ -4,18 +4,689 @@
  * Purpose: global stylesheet for the whole Exotic Fruit Store site.
  * It is imported once in app/layout.tsx, so every page gets these styles.
  *
- * Status: intentionally EMPTY of rules for now. The sections below are
- * placeholders; add the actual styles once the look has been decided.
+ * Look: brutalist with a stark post-Soviet feel. Dark red and black are the
+ * main colors, gray is the accent. Thick black borders, hard (un-blurred)
+ * shadows, no rounded corners, uppercase heavy headings, monospace body text.
+ * Only system fonts are used, so nothing has to be downloaded or installed.
+ *
+ * Class names used here come from app/page.tsx:
+ *   page, site-title, fruit, fruit-name, fruit-origin, fruit-description,
+ *   fruit-price, fruit-stock, in-stock, out-of-stock
+ * and from the product page, header, cart and checkout (app/fruits/[id],
+ * components/, app/checkout): button, button-primary, site-header,
+ * fruit-link, fruit-image, product-*, quantity-*, checkout-*, field*,
+ * demo-notice, order-confirmation.
  */
 
+/* ---- Color variables: change a color here and it changes everywhere ---- */
+:root {
+  /* Dark red: headings bars, prices, out-of-stock slabs. */
+  --red: #8b0000;
+  /* Near-black: text, borders and shadows. */
+  --black: #0a0a0a;
+  /* Mid gray: accent for labels and the slab background. */
+  --gray: #8a8a8a;
+  /* Light concrete gray: the page background. */
+  --concrete: #c9c9c9;
+  /* Off-white: text placed on top of dark backgrounds. */
+  --light: #ececec;
+  /* Thickness of every border, so all slabs feel equally heavy. */
+  --border: 4px solid var(--black);
+}
+
+/* ---- Reset: make width calculations include padding and borders ---- */
+* {
+  /* Without this, padding and borders would make boxes wider than set. */
+  box-sizing: border-box;
+}
+
 /* ---- Page (body and the <main> wrapper) ---- */
-/* Page-wide settings such as font, background color and content width go here. */
+body {
+  /* Remove the browser's default outer margin; spacing is set on .page. */
+  margin: 0;
+  /* Raw concrete-colored background for the whole page. */
+  background: var(--concrete);
+  /* Black text for maximum contrast. */
+  color: var(--black);
+  /* Typewriter / bureaucratic monospace body font (system fonts only). */
+  font-family: "Courier New", Courier, monospace;
+  /* Slightly large text so the monospace stays readable. */
+  font-size: 1.05rem;
+  /* Comfortable spacing between lines of text. */
+  line-height: 1.5;
+}
 
-/* ---- Headings (<h1> site title, <h2> fruit names) ---- */
-/* Heading sizes, colors and spacing go here. */
+.page {
+  /* Lay out the title and fruit slabs on a grid. */
+  display: grid;
+  /* Two equal columns for the fruit slabs. */
+  grid-template-columns: 1fr 1fr;
+  /* Wide, hard gap between slabs (room for the offset shadows). */
+  gap: 2.5rem;
+  /* Keep the content from stretching across very wide screens. */
+  max-width: 1200px;
+  /* Center the content horizontally on wide screens. */
+  margin: 0 auto;
+  /* Space between the content and the window edges. */
+  padding: 2rem;
+}
 
-/* ---- Fruit blocks (each <section> in app/page.tsx) ---- */
-/* Spacing, borders and layout of each fruit block go here. */
+/* ---- Headings ---- */
+.site-title {
+  /* Make the title span both grid columns. */
+  grid-column: 1 / -1;
+  /* Remove the default heading margin; the grid gap handles spacing. */
+  margin: 0;
+  /* Solid black block behind the title. */
+  background: var(--black);
+  /* Off-white title text on the black block. */
+  color: var(--light);
+  /* Heavy sans font with safe fallbacks (all are system fonts). */
+  font-family: Impact, "Arial Black", sans-serif;
+  /* Very large title; shrinks on small screens but never below 2.5rem. */
+  font-size: clamp(2.5rem, 9vw, 6rem);
+  /* Normal weight because Impact is already heavy. */
+  font-weight: normal;
+  /* ALL CAPS for a stark, poster-like feel. */
+  text-transform: uppercase;
+  /* Slightly tight spacing between letters. */
+  letter-spacing: 0.02em;
+  /* Tight line height for big display text. */
+  line-height: 1;
+  /* Inner space around the title text. */
+  padding: 1.5rem 2rem;
+  /* Thick dark red bar under the title, like a banner stripe. */
+  border-bottom: 1.25rem solid var(--red);
+}
 
-/* ---- Text (<p> origin, description, price, stock status) ---- */
-/* Paragraph colors and sizes go here. */
+/* ---- Fruit blocks (slabs) ---- */
+.page {
+  /* Start the slab counter at 0; each .fruit adds 1 (see below). */
+  counter-reset: fruit;
+}
+
+.fruit {
+  /* Count this slab (used for the "No. 01" label below). */
+  counter-increment: fruit;
+  /* Lay out the slab's contents top to bottom. */
+  display: flex;
+  flex-direction: column;
+  /* Gray accent background for the slab body. */
+  background: var(--gray);
+  /* Thick black outline around the slab. */
+  border: var(--border);
+  /* Hard, un-blurred offset shadow for a heavy, stacked-concrete look. */
+  box-shadow: 10px 10px 0 var(--black);
+  /* Slabs have no rounded corners (brutalist). */
+  border-radius: 0;
+  /* Needed so the number label can be placed in the corner. */
+  position: relative;
+}
+
+.fruit::before {
+  /* Print a catalog-style number in each slab, e.g. "No. 01". */
+  content: "No. " counter(fruit, decimal-leading-zero);
+  /* Small black tag across the top of the slab. */
+  background: var(--black);
+  color: var(--light);
+  /* Small uppercase label text. */
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  /* Space inside the tag. */
+  padding: 0.35rem 1rem;
+}
+
+.fruit-name {
+  /* Remove default heading margin. */
+  margin: 0;
+  /* Dark red bar behind the fruit name. */
+  background: var(--red);
+  /* Off-white name text on the red bar. */
+  color: var(--light);
+  /* Same heavy sans family as the site title. */
+  font-family: Impact, "Arial Black", sans-serif;
+  font-weight: normal;
+  /* Large uppercase fruit names. */
+  font-size: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  /* Space inside the red bar. */
+  padding: 0.75rem 1rem;
+  /* Thick black line separating the name from the rest of the slab. */
+  border-bottom: var(--border);
+}
+
+/* ---- Text inside each fruit block ---- */
+.fruit-origin,
+.fruit-description,
+.fruit-price {
+  /* Remove default paragraph margins; spacing comes from padding. */
+  margin: 0;
+  /* Inner space on the left and right of each line. */
+  padding: 0.75rem 1rem;
+  /* Dashed black divider under each line, like a form or ledger. */
+  border-bottom: 2px dashed var(--black);
+}
+
+.fruit-origin {
+  /* Small, spaced, uppercase label (a bureaucratic "document stamp"). */
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.fruit-description {
+  /* Let the description take the free height so slabs line up in a row. */
+  flex-grow: 1;
+}
+
+.fruit-price {
+  /* Big, bold dark-red price. */
+  color: var(--red);
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 1.75rem;
+  /* Black text outline is not needed; keep the border from the group rule. */
+  letter-spacing: 0.05em;
+}
+
+/* ---- Stock status ---- */
+.fruit-stock {
+  /* Remove default paragraph margin. */
+  margin: 0;
+  /* Space inside the status bar. */
+  padding: 0.75rem 1rem;
+  /* Bold uppercase status text. */
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  /* Center the status text across the bottom of the slab. */
+  text-align: center;
+}
+
+.in-stock {
+  /* Available: solid black bar with off-white text. */
+  background: var(--black);
+  color: var(--light);
+}
+
+.out-of-stock {
+  /* Unavailable: dark red bar with diagonal black hatching, like caution tape. */
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red),
+    var(--red) 12px,
+    var(--black) 12px,
+    var(--black) 24px
+  );
+  /* Off-white text with a black outline-like shadow so it stays readable on stripes. */
+  color: var(--light);
+  text-shadow:
+    -2px -2px 0 var(--black),
+    2px -2px 0 var(--black),
+    -2px 2px 0 var(--black),
+    2px 2px 0 var(--black);
+}
+
+/* ---- Buttons: every button (and link styled as one) gets a hard drop shadow ---- */
+button,
+.button {
+  /* Links styled as buttons need to be block-like boxes. */
+  display: inline-block;
+  /* Same typewriter font as the body (buttons do not inherit it by default). */
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  /* Uppercase, spaced out text like a stamped label. */
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  /* Remove underline when the button is a link. */
+  text-decoration: none;
+  /* Light button face with black text. */
+  background: var(--light);
+  color: var(--black);
+  /* Thick black outline, no rounded corners. */
+  border: var(--border);
+  border-radius: 0;
+  /* Space inside the button. */
+  padding: 0.6rem 1.1rem;
+  /* The drop shadow: hard offset, no blur. */
+  box-shadow: 6px 6px 0 var(--black);
+  /* Show a pointer hand over buttons. */
+  cursor: pointer;
+  /* Smooth the small press movement below. */
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  /* Invert the colors on hover so it is clear the button is active. */
+  background: var(--black);
+  color: var(--light);
+}
+
+button:active:not(:disabled),
+.button:active {
+  /* Pressed look: the button moves onto its shadow, which shrinks. */
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--black);
+}
+
+button:disabled {
+  /* Unavailable buttons: gray, flat, no shadow, not clickable. */
+  background: var(--gray);
+  color: var(--black);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Main call-to-action buttons (Add to cart, Place order) are dark red. */
+.button-primary {
+  background: var(--red);
+  color: var(--light);
+}
+
+/* Keyboard focus: a clear thick red outline around whatever has focus. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ---- Site header (top bar on every page) ---- */
+.site-header {
+  /* Name on the left, cart button on the right. */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* Space between the items if the bar gets narrow. */
+  gap: 1rem;
+  /* Gray accent bar with a thick black line underneath. */
+  background: var(--gray);
+  border-bottom: var(--border);
+  padding: 1rem 2rem;
+}
+
+.site-header-home {
+  /* Heavy uppercase store name as a link. */
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--black);
+  text-decoration: none;
+}
+
+/* ---- Front page: fruit cards are links ---- */
+.fruit-link {
+  /* Make the link fill its grid cell so slabs line up in rows. */
+  display: flex;
+  /* Keep the slab's own colors rather than link blue/underline. */
+  color: inherit;
+  text-decoration: none;
+}
+
+.fruit-link .fruit {
+  /* The slab fills the whole link. */
+  flex: 1;
+  /* Smooth the hover lift below. */
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.fruit-link:hover .fruit {
+  /* Hover: the slab lifts up-left and its shadow grows. */
+  transform: translate(-4px, -4px);
+  box-shadow: 14px 14px 0 var(--black);
+}
+
+.fruit-image {
+  /* Fruit illustration fills the slab width. */
+  width: 100%;
+  height: auto;
+  display: block;
+  /* Thick line between the picture and the name bar. */
+  border-bottom: var(--border);
+}
+
+/* ---- Product page (/fruits/[id]) ---- */
+.product {
+  /* Image on the left, info on the right. */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.product-back {
+  /* The back link spans both columns above the image and info. */
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--black);
+}
+
+.product-image {
+  /* Big illustration in a thick frame with a hard shadow. */
+  width: 100%;
+  height: auto;
+  border: var(--border);
+  box-shadow: 10px 10px 0 var(--black);
+}
+
+.product-info {
+  /* Info panel looks like a fruit slab. */
+  display: flex;
+  flex-direction: column;
+  background: var(--gray);
+  border: var(--border);
+  box-shadow: 10px 10px 0 var(--black);
+}
+
+.product-name {
+  /* Dark red name bar, like .fruit-name but bigger. */
+  margin: 0;
+  background: var(--red);
+  color: var(--light);
+  font-family: Impact, "Arial Black", sans-serif;
+  font-weight: normal;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--border);
+}
+
+.product-origin,
+.product-details,
+.product-price {
+  /* Same ledger-style lines as the front page cards. */
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px dashed var(--black);
+}
+
+.product-origin {
+  /* Small spaced uppercase label. */
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.product-price {
+  /* Big dark red price. */
+  color: var(--red);
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.05em;
+}
+
+.add-to-cart {
+  /* Quantity stepper and button stacked, with space for the shadows. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem;
+}
+
+.add-to-cart-message {
+  /* Confirmation line takes the full row under the buttons. */
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: bold;
+}
+
+.add-to-cart-message a {
+  /* Checkout link inside the confirmation. */
+  color: var(--red);
+}
+
+/* ---- Quantity stepper (used on product and checkout pages) ---- */
+.quantity-stepper {
+  /* Minus, number box and plus in a row. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.quantity-button {
+  /* Square-ish, compact buttons. */
+  min-width: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 1.25rem;
+  /* Smaller shadow so the three controls stay tidy. */
+  box-shadow: 4px 4px 0 var(--black);
+}
+
+.quantity-input {
+  /* Number box between the buttons. */
+  width: 4.5rem;
+  text-align: center;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: bold;
+  padding: 0.5rem;
+  background: var(--light);
+  color: var(--black);
+  border: var(--border);
+  border-radius: 0;
+}
+
+/* ---- Checkout page (/checkout) ---- */
+.checkout {
+  /* Single centered column. */
+  display: grid;
+  gap: 2.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.checkout-layout {
+  /* Items first, then the payment form. */
+  display: grid;
+  gap: 2.5rem;
+}
+
+.checkout-items {
+  /* Spacing between the cart item blocks. */
+  display: grid;
+  gap: 1.5rem;
+}
+
+.checkout-item {
+  /* Picture, info and controls in a row, styled as a slab. */
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--gray);
+  border: var(--border);
+  box-shadow: 8px 8px 0 var(--black);
+  padding: 1rem;
+}
+
+.checkout-item-image {
+  /* Small illustration with its own frame. */
+  width: 120px;
+  height: 120px;
+  border: var(--border);
+}
+
+.checkout-item-name {
+  /* Fruit name in the heavy font. */
+  margin: 0 0 0.25rem;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-weight: normal;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.checkout-item-info p {
+  /* Tight spacing for the price lines. */
+  margin: 0;
+}
+
+.checkout-item-total {
+  /* Line total in bold dark red. */
+  color: var(--red);
+  font-weight: bold;
+  font-size: 1.25rem;
+}
+
+.checkout-item-controls {
+  /* Stepper above the remove button. */
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.checkout-total {
+  /* Big total bar in black. */
+  margin: 0;
+  background: var(--black);
+  color: var(--light);
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: right;
+  padding: 0.75rem 1rem;
+  border-bottom: 1rem solid var(--red);
+}
+
+.checkout-form,
+.order-confirmation,
+.checkout-empty {
+  /* Payment form, confirmation and empty message look like slabs. */
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  background: var(--gray);
+  border: var(--border);
+  box-shadow: 10px 10px 0 var(--black);
+  padding: 1.5rem;
+}
+
+.checkout-form-title,
+.order-confirmation-title {
+  /* Section headings in the heavy font. */
+  margin: 0;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-weight: normal;
+  font-size: 2rem;
+  text-transform: uppercase;
+}
+
+.demo-notice {
+  /* Black warning box with a red left edge so nobody misses it. */
+  margin: 0;
+  background: var(--black);
+  color: var(--light);
+  border-left: 1rem solid var(--red);
+  padding: 0.75rem 1rem;
+  font-weight: bold;
+}
+
+.field {
+  /* Label above input, filling the available width. */
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.field label {
+  /* Small spaced uppercase labels. */
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.field input {
+  /* Text boxes: light with a thick black outline. */
+  font-family: inherit;
+  font-size: 1.1rem;
+  padding: 0.7rem;
+  background: var(--light);
+  color: var(--black);
+  border: var(--border);
+  border-radius: 0;
+  width: 100%;
+}
+
+.field input[aria-invalid="true"] {
+  /* A field with an error gets a red outline. */
+  border-color: var(--red);
+}
+
+.field-error {
+  /* Error message under a field. */
+  margin: 0;
+  color: var(--red);
+  font-weight: bold;
+}
+
+.field-row {
+  /* Expiry and security code side by side. */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+/* ---- Small screens: stack the slabs in a single column ---- */
+@media (max-width: 700px) {
+  .page {
+    /* One column instead of two. */
+    grid-template-columns: 1fr;
+    /* Less outer padding to give the slabs more room. */
+    padding: 1rem;
+  }
+
+  .site-header {
+    /* Less padding in the header. */
+    padding: 0.75rem 1rem;
+  }
+
+  .site-header-home {
+    /* Slightly smaller store name. */
+    font-size: 1.1rem;
+  }
+
+  .product,
+  .checkout {
+    /* Product image and info stack; checkout gets less padding. */
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+
+  .checkout-item {
+    /* Picture and info on top, controls underneath. */
+    grid-template-columns: 90px 1fr;
+  }
+
+  .checkout-item-image {
+    /* Smaller picture to fit. */
+    width: 90px;
+    height: 90px;
+  }
+
+  .checkout-item-controls {
+    /* Controls span the whole row. */
+    grid-column: 1 / -1;
+  }
+
+  .field-row {
+    /* Expiry and security code stack. */
+    grid-template-columns: 1fr;
+  }
+}

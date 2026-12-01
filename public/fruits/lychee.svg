@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <!-- Illustration of a lychee: a round dark red fruit covered in a bumpy chevron pattern.
+       Flat colors and thick black outlines to match the site's brutalist style. -->
+  <title id="title">Lychee</title>
+  <desc id="desc">A round dark red lychee with a bumpy textured shell and a short stem.</desc>
+
+  <defs>
+    <!-- Repeating pattern of small black "V" marks that imitate the bumpy shell -->
+    <pattern id="bumps" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M4 10 L16 22 L28 10" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="square"/>
+    </pattern>
+    <!-- Keeps the pattern inside the round fruit -->
+    <clipPath id="fruitShape">
+      <circle cx="200" cy="225" r="125"/>
+    </clipPath>
+  </defs>
+
+  <!-- Concrete-gray background with a thick black frame -->
+  <rect width="400" height="400" fill="#c9c9c9" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Short gray stem -->
+  <rect x="188" y="60" width="24" height="50" fill="#8a8a8a" stroke="#0a0a0a" stroke-width="8"/>
+
+  <!-- Fruit body with the bumpy pattern on top -->
+  <circle cx="200" cy="225" r="125" fill="#8b0000"/>
+  <rect x="75" y="100" width="250" height="250" fill="url(#bumps)" clip-path="url(#fruitShape)"/>
+
+  <!-- Thick outline drawn last so it sits over the pattern -->
+  <circle cx="200" cy="225" r="125" fill="none" stroke="#0a0a0a" stroke-width="8"/>
+</svg>
