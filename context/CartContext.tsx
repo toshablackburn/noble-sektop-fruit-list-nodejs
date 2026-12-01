@@ -39,21 +39,27 @@ type CartContextValue = {
   // Total number of fruits in the cart (sum of all quantities).
   totalCount: number;
   // Adds `quantity` of a fruit; adds to the existing line if there is one.
-  addItem: (fruitId: number, quantity: number) => void;
-  // Sets the exact quantity of a fruit that is already in the cart.
-  setQuantity: (fruitId: number, quantity: number) => void;
+  // `max` (optional) is how many are in stock; the line never goes above it.
+  addItem: (fruitId: number, quantity: number, max?: number) => void;
+  // Sets the exact quantity of a fruit that is already in the cart
+  // (never above `max`, the number in stock, when given).
+  setQuantity: (fruitId: number, quantity: number, max?: number) => void;
   // Removes a fruit from the cart completely.
   removeItem: (fruitId: number) => void;
   // Empties the cart (used after an order is placed).
   clearCart: () => void;
 };
 
-// Keeps a quantity between MIN_QUANTITY and MAX_QUANTITY, and a whole number.
-export function clampQuantity(quantity: number): number {
+// Keeps a quantity between MIN_QUANTITY and the upper limit, and a whole
+// number. The upper limit is MAX_QUANTITY, or `max` (how many are in stock)
+// when that is lower.
+export function clampQuantity(quantity: number, max: number = MAX_QUANTITY): number {
   // Not a number (for example an empty input): fall back to the minimum.
   if (Number.isNaN(quantity)) return MIN_QUANTITY;
+  // The real upper limit (never below the minimum, so the result is valid).
+  const upper = Math.max(MIN_QUANTITY, Math.min(MAX_QUANTITY, max));
   // Round down to a whole number, then force it into the allowed range.
-  return Math.min(MAX_QUANTITY, Math.max(MIN_QUANTITY, Math.floor(quantity)));
+  return Math.min(upper, Math.max(MIN_QUANTITY, Math.floor(quantity)));
 }
 
 // The context object itself. `null` means "no provider found", which
@@ -67,7 +73,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
 
   // Adds a fruit, or increases its quantity if it is already in the cart.
-  function addItem(fruitId: number, quantity: number) {
+  function addItem(fruitId: number, quantity: number, max?: number) {
     // Use the "previous items" form so quick clicks never overwrite each other.
     setItems((previous) => {
       // Look for an existing line for this fruit.
@@ -76,21 +82,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
         // Replace just that line, with the combined (and capped) quantity.
         return previous.map((item) =>
           item.fruitId === fruitId
-            ? { ...item, quantity: clampQuantity(item.quantity + quantity) }
+            ? { ...item, quantity: clampQuantity(item.quantity + quantity, max) }
             : item,
         );
       }
       // No line yet: add a new one at the end.
-      return [...previous, { fruitId, quantity: clampQuantity(quantity) }];
+      return [...previous, { fruitId, quantity: clampQuantity(quantity, max) }];
     });
   }
 
   // Changes the quantity of a fruit already in the cart.
-  function setQuantity(fruitId: number, quantity: number) {
+  function setQuantity(fruitId: number, quantity: number, max?: number) {
     setItems((previous) =>
       previous.map((item) =>
         item.fruitId === fruitId
-          ? { ...item, quantity: clampQuantity(quantity) }
+          ? { ...item, quantity: clampQuantity(quantity, max) }
           : item,
       ),
     );

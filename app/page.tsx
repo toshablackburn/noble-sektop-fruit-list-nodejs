@@ -22,6 +22,8 @@ import Link from "next/link";
 import { getFruits } from "@/data/fruits";
 // Helper that formats a number like 4.5 as "$4.50".
 import { formatPrice } from "@/lib/formatPrice";
+// Shared wording: "In stock", "Only N left" or "Out of stock".
+import { stockText } from "@/lib/stock";
 
 // The component Next.js renders for the "/" route.
 // `async` because it waits for the database to return the fruits.
@@ -67,7 +69,7 @@ export default async function Home() {
             <p
               className={`fruit-stock ${fruit.inStock ? "in-stock" : "out-of-stock"}`}
             >
-              {fruit.inStock ? "In stock" : "Out of stock"}
+              {stockText(fruit)}
             </p>
           </section>
         </Link>

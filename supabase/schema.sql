@@ -31,6 +31,11 @@ create table public.fruits1 (
   price numeric(8, 2) not null default 0 check (price >= 0),
   -- Whether the fruit can currently be bought.
   in_stock boolean not null default true,
+  -- How many are in stock. 0 means the fruit shows as Out of stock even when
+  -- `in_stock` above is true. Can never be negative.
+  quantity integer not null default 0 check (quantity >= 0),
+  -- Archived fruits are hidden from the store but kept so they can be restored.
+  archived boolean not null default false,
   -- When the row was created / last changed (kept up to date by a trigger).
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -80,10 +85,11 @@ $$;
 alter table public.fruits1 enable row level security;
 alter table public.admins enable row level security;
 
--- Anyone (including visitors who are not signed in) may READ fruits.
-create policy "Anyone can read fruits"
+-- Anyone (including visitors who are not signed in) may READ fruits that are
+-- not archived; admins may also read archived ones (to restore them).
+create policy "Anyone can read non-archived fruits"
   on public.fruits1 for select
-  using (true);
+  using (not archived or public.is_admin());
 
 -- Only admins may add, change or delete fruits.
 create policy "Admins can insert fruits"

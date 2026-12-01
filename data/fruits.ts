@@ -34,8 +34,18 @@ export type Fruit = {
   // Price in US dollars as a plain number (4.5 means $4.50). Formatted for
   // display by `formatPrice` in lib/formatPrice.ts.
   price: number;
-  // Whether the fruit is currently available to buy.
+  // Whether the fruit can be bought RIGHT NOW: the admin's "In stock" box is
+  // ticked AND at least one is left (quantity above zero). Shown to customers.
   inStock: boolean;
+  // How many are left in stock (set by the admin).
+  quantity: number;
+  // The admin's own "In stock" checkbox, before the quantity is considered.
+  // Only the admin edit form needs this.
+  listedInStock: boolean;
+  // True when the admin has archived the fruit (hidden from the store, kept
+  // in the database so it can be restored). Archived fruits never reach the
+  // public pages, only the admin panel.
+  archived: boolean;
 };
 
 // Describes one row exactly as the database returns it (snake_case columns).
@@ -48,10 +58,12 @@ export type FruitRow = {
   image_url: string;
   price: number;
   in_stock: boolean;
+  quantity: number;
+  archived: boolean;
 };
 
 // The database columns we ask for (everything the pages need).
-export const COLUMNS = "id, name, origin, description, details, image_url, price, in_stock";
+export const COLUMNS = "id, name, origin, description, details, image_url, price, in_stock, quantity, archived";
 
 // Converts a database row into the `Fruit` shape the pages use.
 export function toFruit(row: FruitRow): Fruit {
@@ -65,8 +77,12 @@ export function toFruit(row: FruitRow): Fruit {
     image: row.image_url,
     // `numeric` can arrive as a string in some setups, so force a number.
     price: Number(row.price),
-    // Database column `in_stock` becomes `inStock`.
-    inStock: row.in_stock,
+    // For sale only if the admin box is ticked and something is left.
+    inStock: row.in_stock && row.quantity > 0,
+    quantity: row.quantity,
+    // The raw checkbox value, used by the admin edit form.
+    listedInStock: row.in_stock,
+    archived: row.archived,
   };
 }
 
@@ -82,6 +98,8 @@ export async function getFruits(): Promise<Fruit[]> {
   const { data, error } = await createPublicClient()
     .from("fruits1")
     .select(COLUMNS)
+    // Archived fruits are hidden from the store.
+    .eq("archived", false)
     .order("id", { ascending: true });
 
   // Surface database problems instead of silently showing an empty store.
@@ -104,6 +122,8 @@ export async function getFruitById(id: number): Promise<Fruit | undefined> {
     .from("fruits1")
     .select(COLUMNS)
     .eq("id", id)
+    // An archived fruit counts as "not found" on the public product page.
+    .eq("archived", false)
     // maybeSingle returns null (not an error) when no row matches.
     .maybeSingle();
 

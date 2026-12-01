@@ -852,3 +852,16 @@ body:has(.admin) {
 body:has(.admin) .site-header {
   display: none;
 }
+
+/* ---- Admin: Active / Archived tabs and the low-stock badge ---- */
+.admin .admin-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--a-line); }
+.admin .admin-tab {
+  padding: 8px 14px; margin-bottom: -1px; color: var(--a-muted); text-decoration: none; font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.admin .admin-tab:hover { color: var(--a-text); }
+/* The tab that is currently shown. */
+.admin .admin-tab-on { color: var(--a-accent); border-bottom-color: var(--a-accent); }
+.admin .admin-tab .admin-count { margin-left: 6px; }
+/* Amber badge: in stock but only a few left. */
+.admin .admin-badge-low { background: #fef3c7; color: #92400e; }

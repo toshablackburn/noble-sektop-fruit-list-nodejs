@@ -27,6 +27,8 @@ type AddToCartProps = {
   fruitName: string;
   // Whether the fruit can currently be bought.
   inStock: boolean;
+  // How many are in stock; the cart can never hold more than this.
+  maxQuantity: number;
 };
 
 // The add-to-cart component.
@@ -34,13 +36,20 @@ export default function AddToCart({
   fruitId,
   fruitName,
   inStock,
+  maxQuantity,
 }: AddToCartProps) {
   // Quantity currently chosen in the stepper (starts at 1).
   const [quantity, setQuantity] = useState(1);
   // How many were just added; null means "nothing added yet".
   const [justAdded, setJustAdded] = useState<number | null>(null);
   // Cart action used to put the fruit in the cart.
-  const { addItem } = useCart();
+  const { addItem, items } = useCart();
+  // How many of this fruit are already in the cart, and how many more fit
+  // before reaching the number in stock.
+  const inCart = items.find((item) => item.fruitId === fruitId)?.quantity ?? 0;
+  const room = maxQuantity - inCart;
+  // The amount to add: what was chosen, but never more than there is room for.
+  const chosen = Math.min(quantity, Math.max(room, 1));
 
   // Out of stock: show a disabled button and nothing else.
   if (!inStock) {
@@ -53,21 +62,36 @@ export default function AddToCart({
     );
   }
 
+  // Everything in stock is already in the cart: nothing more can be added.
+  if (room <= 0) {
+    return (
+      <div className="add-to-cart">
+        <button type="button" className="button" disabled>
+          All {maxQuantity} in your cart
+        </button>
+        <p className="add-to-cart-message" role="status">
+          <Link href="/checkout">Go to checkout</Link>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="add-to-cart">
-      {/* Choose how many to buy */}
+      {/* Choose how many to buy (up to what is still available) */}
       <QuantityStepper
-        value={quantity}
+        value={chosen}
         onChange={setQuantity}
         label={fruitName}
+        max={room}
       />
       {/* Adds the chosen quantity to the cart and shows a confirmation */}
       <button
         type="button"
         className="button button-primary"
         onClick={() => {
-          addItem(fruitId, quantity);
-          setJustAdded(quantity);
+          addItem(fruitId, chosen, maxQuantity);
+          setJustAdded(chosen);
         }}
       >
         Add to cart

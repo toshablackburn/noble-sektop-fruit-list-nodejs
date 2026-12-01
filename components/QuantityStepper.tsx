@@ -25,6 +25,8 @@ type QuantityStepperProps = {
   onChange: (quantity: number) => void;
   // Name used to describe the control to screen readers, e.g. "Mango".
   label: string;
+  // Most the user may choose (how many are in stock); defaults to MAX_QUANTITY.
+  max?: number;
 };
 
 // The stepper component.
@@ -32,7 +34,10 @@ export default function QuantityStepper({
   value,
   onChange,
   label,
+  max = MAX_QUANTITY,
 }: QuantityStepperProps) {
+  // The real upper limit (stock can be lower than the site-wide maximum).
+  const upper = Math.max(MIN_QUANTITY, Math.min(MAX_QUANTITY, max));
   return (
     // `quantity-stepper` class lays the three parts out in a row.
     <div className="quantity-stepper">
@@ -42,7 +47,7 @@ export default function QuantityStepper({
         type="button"
         className="button quantity-button"
         aria-label={`Decrease quantity of ${label}`}
-        onClick={() => onChange(clampQuantity(value - 1))}
+        onClick={() => onChange(clampQuantity(value - 1, upper))}
         disabled={value <= MIN_QUANTITY}
       >
         −
@@ -53,17 +58,17 @@ export default function QuantityStepper({
         className="quantity-input"
         aria-label={`Quantity of ${label}`}
         min={MIN_QUANTITY}
-        max={MAX_QUANTITY}
+        max={upper}
         value={value}
-        onChange={(event) => onChange(clampQuantity(Number(event.target.value)))}
+        onChange={(event) => onChange(clampQuantity(Number(event.target.value), upper))}
       />
       {/* Plus button: raises the quantity by one (never above the maximum). */}
       <button
         type="button"
         className="button quantity-button"
         aria-label={`Increase quantity of ${label}`}
-        onClick={() => onChange(clampQuantity(value + 1))}
-        disabled={value >= MAX_QUANTITY}
+        onClick={() => onChange(clampQuantity(value + 1, upper))}
+        disabled={value >= upper}
       >
         +
       </button>

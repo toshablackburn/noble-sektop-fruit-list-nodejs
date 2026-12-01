@@ -12,7 +12,7 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - Comment all code in detail: a header comment at the top of every file saying its purpose, plus comments on every type, field, function, import, and non-obvious line explaining what it does and why.
 - Styling lives in one plain global stylesheet, `app/globals.css` (imported in `app/layout.tsx`). It currently has comments only, no rules. Add rules only when the user describes the look. No Tailwind, CSS Modules, or inline styles unless the user says so.
 - Use mock data only. Do not add a database, API calls, or persistence until the user chooses a database.
-- Build only what has been approved. Currently that is: the front page listing fruits (each card links to its product page), the product detail page `/fruits/[id]` (image, details, quantity + Add to cart), a header with a CART link, the checkout page `/checkout`, and the admin panel (`/admin`: login, list, add, edit, delete, image upload). Do not add other pages unless asked.
+- Build only what has been approved. Currently that is: the front page listing fruits (each card links to its product page), the product detail page `/fruits/[id]` (image, details, quantity + Add to cart), a header with a CART link, the checkout page `/checkout`, and the admin panel (`/admin`: login, list, add, edit, delete, image upload, stock quantity, archive/restore). Do not add other pages unless asked.
 - The cart lives in memory only (React context in `context/CartContext.tsx`); no localStorage or database until the user chooses one.
 - Checkout is DEMO ONLY: card details must never be saved, logged, put in a URL, or sent anywhere until a payment provider is chosen. Keep the visible "demo, do not enter real card numbers" notice.
 - Fruits are displayed as plain blocks (headings and paragraphs), NOT as bullet lists (`<ul>`/`<li>`).
@@ -24,6 +24,7 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - `proxy.ts` – redirects signed-out /admin requests to login; `lib/admin.ts` – `requireAdmin()` guard + admin reads
 - `context/CartContext.tsx` – in-memory shopping cart shared across pages
 - `public/fruits/` – one SVG illustration per fruit
+- Stock rules: a fruit is for sale only if its In stock box is ticked AND `quantity` > 0; the store shows "Only N left" at 5 or fewer (`lib/stock.ts`) and the cart is capped at the quantity. Archived fruits (`archived` column) are hidden from the store but kept; admins restore them from the Archived tab. Quantity does not drop on checkout (demo checkout saves no orders); admins set it by hand.
 - `data/fruits.ts` – the `Fruit` type and cached Supabase reads (`getFruits`, `getFruitById`)
 - `lib/` – small helpers, e.g. `formatPrice.ts` ($4.50 formatting); `lib/supabase/` – Supabase client helpers
 - `supabase/schema.sql` – table, security policies, storage bucket; `supabase/seed.sql` – starting fruits (both run manually in Supabase, schema first)

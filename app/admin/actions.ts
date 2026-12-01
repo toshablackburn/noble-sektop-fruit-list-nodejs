@@ -74,6 +74,7 @@ type FruitFields = {
   details: string;
   price: number;
   in_stock: boolean;
+  quantity: number;
 };
 
 // Collects the text fields of a submitted form (files are skipped).
@@ -93,6 +94,11 @@ function readFields(formData: FormData): FruitFields | string {
   if (!Number.isFinite(price) || price < 0 || price >= 1_000_000) {
     return "Price must be a number of 0 or more.";
   }
+  // Quantity must be a whole number of 0 or more (0 = out of stock).
+  const quantity = Number(formData.get("quantity"));
+  if (!Number.isInteger(quantity) || quantity < 0 || quantity > 1_000_000) {
+    return "Quantity must be a whole number of 0 or more.";
+  }
   return {
     name,
     origin: String(formData.get("origin") ?? "").trim(),
@@ -102,6 +108,7 @@ function readFields(formData: FormData): FruitFields | string {
     price: Math.round(price * 100) / 100,
     // A checked checkbox sends "on"; an unchecked one sends nothing.
     in_stock: formData.get("in_stock") === "on",
+    quantity,
   };
 }
 
@@ -212,4 +219,28 @@ export async function deleteFruit(formData: FormData) {
   if (current) await removeImage(supabase, current.image_url);
   updateTag("fruits");
   redirect("/admin");
+}
+
+// Archives a fruit: hides it from the store but keeps it so it can be restored.
+export async function archiveFruit(formData: FormData) {
+  await setArchived(formData, true);
+}
+
+// Restores an archived fruit so it shows in the store again.
+export async function restoreFruit(formData: FormData) {
+  await setArchived(formData, false);
+}
+
+// Shared by archiveFruit and restoreFruit: flips the `archived` flag.
+async function setArchived(formData: FormData, archived: boolean) {
+  const supabase = await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) return;
+
+  const { error } = await supabase.from("fruits1").update({ archived }).eq("id", id);
+  if (error) throw new Error(`Could not update fruit: ${error.message}`);
+
+  // Refresh the public store, then return to the list (staying on the same tab).
+  updateTag("fruits");
+  redirect(archived ? "/admin" : "/admin?view=archived");
 }

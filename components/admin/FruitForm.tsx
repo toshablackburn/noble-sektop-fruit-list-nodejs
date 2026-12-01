@@ -65,13 +65,24 @@ export default function FruitForm({ fruit }: { fruit?: Fruit }) {
           defaultValue={value("price", fruit ? String(fruit.price) : "")}
         />
       </label>
+      <label className="admin-field">
+        <span>Quantity in stock (0 = out of stock)</span>
+        <input
+          name="quantity"
+          type="number"
+          min="0"
+          step="1"
+          required
+          defaultValue={value("quantity", fruit ? String(fruit.quantity) : "0")}
+        />
+      </label>
       <label className="admin-check">
         <input
           name="in_stock"
           type="checkbox"
-          defaultChecked={v ? v.in_stock === "on" : (fruit?.inStock ?? true)}
+          defaultChecked={v ? v.in_stock === "on" : (fruit?.listedInStock ?? true)}
         />
-        <span>In stock</span>
+        <span>In stock (also needs a quantity above 0)</span>
       </label>
 
       <div className="admin-field">

@@ -20,6 +20,8 @@ import type { Metadata } from "next";
 import { getFruits, getFruitById } from "@/data/fruits";
 // Formats 4.5 as "$4.50".
 import { formatPrice } from "@/lib/formatPrice";
+// Shared wording: "In stock", "Only N left" or "Out of stock".
+import { stockText } from "@/lib/stock";
 // Quantity chooser and "Add to cart" button (runs in the browser).
 import AddToCart from "@/components/AddToCart";
 
@@ -86,13 +88,14 @@ export default async function FruitPage({ params }: PageProps<"/fruits/[id]">) {
         <p
           className={`fruit-stock ${fruit.inStock ? "in-stock" : "out-of-stock"}`}
         >
-          {fruit.inStock ? "In stock" : "Out of stock"}
+          {stockText(fruit)}
         </p>
         {/* Quantity chooser + Add to cart button */}
         <AddToCart
           fruitId={fruit.id}
           fruitName={fruit.name}
           inStock={fruit.inStock}
+          maxQuantity={fruit.quantity}
         />
       </section>
     </main>

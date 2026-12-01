@@ -176,8 +176,11 @@ export default function CheckoutView({ fruits }: { fruits: Fruit[] }) {
             <div className="checkout-item-controls">
               <QuantityStepper
                 value={line.quantity}
-                onChange={(quantity) => setQuantity(line.fruit.id, quantity)}
+                onChange={(quantity) =>
+                  setQuantity(line.fruit.id, quantity, line.fruit.quantity)
+                }
                 label={line.fruit.name}
+                max={line.fruit.quantity}
               />
               <button
                 type="button"
