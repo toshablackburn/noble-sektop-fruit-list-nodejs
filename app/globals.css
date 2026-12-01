@@ -844,3 +844,11 @@ body:has(.admin) {
 /* Solid red confirm button. */
 .admin .admin-btn-danger-solid { background: var(--a-danger); border-color: var(--a-danger); color: #fff; }
 .admin .admin-btn-danger-solid:hover { background: #b91c1c; color: #fff; }
+
+/* ---- Admin: hide the store's header (and cart link) on admin pages ----
+   The admin panel has its own top bar. Done in CSS (not by reading the URL in
+   SiteHeader) because reading the URL in the root layout breaks the
+   production build. `:has(.admin)` matches pages wrapped by app/admin/layout.tsx. */
+body:has(.admin) .site-header {
+  display: none;
+}

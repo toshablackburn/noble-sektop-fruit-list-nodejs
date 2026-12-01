@@ -11,8 +11,6 @@
 
 // Next.js link component: navigates between pages without a full reload.
 import Link from "next/link";
-// Tells us which page is showing, so the header can hide itself on /admin.
-import { usePathname } from "next/navigation";
 // Reads the cart so the header can show how many items are in it.
 import { useCart } from "@/context/CartContext";
 
@@ -20,9 +18,9 @@ import { useCart } from "@/context/CartContext";
 export default function SiteHeader() {
   // Only the total number of items is needed here.
   const { totalCount } = useCart();
-  // The admin panel has its own top bar, so the store header is hidden there.
-  const pathname = usePathname();
-  if (pathname.startsWith("/admin")) return null;
+  // Note: on /admin pages this header is hidden by a CSS rule in
+  // app/globals.css (the admin panel has its own top bar). It is done in CSS
+  // because reading the URL here would break the production build.
 
   return (
     // `site-header` class styles the bar.
