@@ -19,10 +19,14 @@ import { formatPrice } from "@/lib/formatPrice";
 
 // The header component, rendered once in app/layout.tsx.
 export default function SiteHeader() {
-  // Item count, cart cost, and the budget (with its setter).
-  const { totalCount, totalCents, budget, setBudget } = useCart();
-  // Money left in cents: budget minus cart cost (negative = over budget).
-  const leftCents = budget === null ? null : Math.round(budget * 100) - totalCents;
+  // Item count, cart cost, the budget (with its setter), and the preview of
+  // what the product page's quantity picker has selected but not added yet.
+  const { totalCount, totalCents, pendingCents, pendingCount, budget, setBudget } =
+    useCart();
+  // Money left in cents: budget minus cart cost minus the selected-but-not-
+  // yet-added amount (negative = over budget).
+  const leftCents =
+    budget === null ? null : Math.round(budget * 100) - totalCents - pendingCents;
   // Note: on /admin pages this header is hidden by a CSS rule in
   // app/globals.css (the admin panel has its own top bar). It is done in CSS
   // because reading the URL here would break the production build.
@@ -64,6 +68,8 @@ export default function SiteHeader() {
             {leftCents < 0
               ? `Over by ${formatPrice(-leftCents / 100)}`
               : `Left: ${formatPrice(leftCents / 100)}`}
+            {/* Say so when part of the amount is only a selection, not in the cart yet. */}
+            {pendingCount > 0 && ` (incl. ${pendingCount} selected)`}
           </span>
         )}
         {/* Cart link: goes straight to checkout; `button` class gives it the

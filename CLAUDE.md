@@ -14,7 +14,7 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - Use mock data only. Do not add a database, API calls, or persistence until the user chooses a database.
 - Build only what has been approved. Currently that is: the front page listing fruits (each card links to its product page), the product detail page `/fruits/[id]` (image, details, quantity + Add to cart), a header with a CART link, the checkout page `/checkout`, and the admin panel (`/admin`: login, list, add, edit, delete, image upload, stock quantity, archive/restore). Do not add other pages unless asked.
 - The cart lives in memory only (React context in `context/CartContext.tsx`); no localStorage or database until the user chooses one.
-- The shopper's spending budget (header "Budget $" box, shows money left or "Over by"; warning only) also lives in `CartContext` in memory only.
+- The shopper's spending budget (header "Budget $" box, shows money left or "Over by"; warning only; on product pages it also counts the quantity picked but not yet added, marked "incl. N selected") also lives in `CartContext` in memory only.
 - Checkout is DEMO ONLY: card details must never be saved, logged, put in a URL, or sent anywhere until a payment provider is chosen. Keep the visible "demo, do not enter real card numbers" notice.
 - Fruits are displayed as plain blocks (headings and paragraphs), NOT as bullet lists (`<ul>`/`<li>`).
 

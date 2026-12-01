@@ -18,7 +18,13 @@
 
 // React tools: createContext/useContext share data, useState stores it,
 // ReactNode is the type for "anything React can render".
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 
 // Smallest and largest quantity allowed for one fruit in the cart.
 export const MIN_QUANTITY = 1;
@@ -43,6 +49,13 @@ type CartContextValue = {
   totalCount: number;
   // What the whole cart costs, in cents (whole numbers avoid decimal drift).
   totalCents: number;
+  // A "preview": what the product page's quantity picker currently has
+  // selected but NOT yet added to the cart (cost in cents, and how many).
+  // The header subtracts it from the budget so shoppers can plan before adding.
+  pendingCents: number;
+  pendingCount: number;
+  // Sets (or, with 0 and 0, clears) the preview. Not part of the cart total.
+  setPending: (cents: number, count: number) => void;
   // The most the shopper wants to spend, in dollars; null means no budget set.
   budget: number | null;
   // Sets or clears (null) the budget. Kept in memory only, like the cart.
@@ -83,6 +96,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   // The shopper's spending limit in dollars (null = none); resets on refresh.
   const [budget, setBudget] = useState<number | null>(null);
+  // The not-yet-added selection from the product page (see CartContextValue).
+  const [pending, setPendingState] = useState({ cents: 0, count: 0 });
+  // useCallback keeps this function the same between renders, so components
+  // can safely list it in a useEffect dependency list without looping.
+  const setPending = useCallback((cents: number, count: number) => {
+    setPendingState({ cents, count });
+  }, []);
 
   // Adds a fruit, or increases its quantity if it is already in the cart.
   function addItem(fruitId: number, quantity: number, price: number, max?: number) {
@@ -140,6 +160,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items,
         totalCount,
         totalCents,
+        pendingCents: pending.cents,
+        pendingCount: pending.count,
+        setPending,
         budget,
         setBudget,
         addItem,

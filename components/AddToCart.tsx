@@ -10,8 +10,9 @@
  * talks to the cart.
  */
 
-// Remembers the chosen quantity and the "added" message while the page is open.
-import { useState } from "react";
+// Remembers the chosen quantity and the "added" message while the page is open;
+// useEffect shares the selection with the header's budget preview.
+import { useEffect, useState } from "react";
 // Link to the checkout page, shown after something is added.
 import Link from "next/link";
 // The cart: used to add the fruit.
@@ -48,13 +49,34 @@ export default function AddToCart({
   // How many were just added; null means "nothing added yet".
   const [justAdded, setJustAdded] = useState<number | null>(null);
   // Cart action used to put the fruit in the cart.
-  const { addItem, items } = useCart();
+  const { addItem, items, setPending } = useCart();
   // How many of this fruit are already in the cart, and how many more fit
   // before reaching the number in stock.
   const inCart = items.find((item) => item.fruitId === fruitId)?.quantity ?? 0;
   const room = maxQuantity - inCart;
   // The amount to add: what was chosen, but never more than there is room for.
   const chosen = Math.min(quantity, Math.max(room, 1));
+  // True while the selected amount is NOT in the cart yet, so the header's
+  // budget should already count it. Turns off when Add to cart is pressed
+  // (the amount is then in the cart, so counting it again would double it) and
+  // back on as soon as the shopper changes the quantity.
+  const [previewOn, setPreviewOn] = useState(true);
+  // Only preview when there is a stepper on screen (in stock, room left).
+  const showPreview = inStock && room > 0 && previewOn;
+
+  // Tell the header what is selected so "Left" moves with the stepper.
+  useEffect(() => {
+    setPending(
+      showPreview ? Math.round(price * 100) * chosen : 0,
+      showPreview ? chosen : 0,
+    );
+  }, [showPreview, price, chosen, setPending]);
+
+  // When leaving this page, clear the preview so other pages show only the
+  // real cart.
+  useEffect(() => {
+    return () => setPending(0, 0);
+  }, [setPending]);
 
   // Out of stock: show a disabled button and nothing else.
   if (!inStock) {
@@ -86,7 +108,11 @@ export default function AddToCart({
       {/* Choose how many to buy (up to what is still available) */}
       <QuantityStepper
         value={chosen}
-        onChange={setQuantity}
+        onChange={(newQuantity) => {
+          setQuantity(newQuantity);
+          // A changed quantity is a new, not-yet-added selection.
+          setPreviewOn(true);
+        }}
         label={fruitName}
         max={room}
       />
@@ -102,6 +128,8 @@ export default function AddToCart({
         onClick={() => {
           addItem(fruitId, chosen, price, maxQuantity);
           setJustAdded(chosen);
+          // Now in the cart: stop previewing it so it is not counted twice.
+          setPreviewOn(false);
         }}
       >
         Add to cart
