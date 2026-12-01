@@ -12,14 +12,16 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - Comment all code in detail: a header comment at the top of every file saying its purpose, plus comments on every type, field, function, import, and non-obvious line explaining what it does and why.
 - Styling lives in one plain global stylesheet, `app/globals.css` (imported in `app/layout.tsx`). It currently has comments only, no rules. Add rules only when the user describes the look. No Tailwind, CSS Modules, or inline styles unless the user says so.
 - Use mock data only. Do not add a database, API calls, or persistence until the user chooses a database.
-- Build only what has been approved. Currently that is: the front page listing fruits (each card links to its product page), the product detail page `/fruits/[id]` (image, details, quantity + Add to cart), a header with a CART link, and the checkout page `/checkout`. Do not add other pages unless asked.
+- Build only what has been approved. Currently that is: the front page listing fruits (each card links to its product page), the product detail page `/fruits/[id]` (image, details, quantity + Add to cart), a header with a CART link, the checkout page `/checkout`, and the admin panel (`/admin`: login, list, add, edit, delete, image upload). Do not add other pages unless asked.
 - The cart lives in memory only (React context in `context/CartContext.tsx`); no localStorage or database until the user chooses one.
 - Checkout is DEMO ONLY: card details must never be saved, logged, put in a URL, or sent anywhere until a payment provider is chosen. Keep the visible "demo, do not enter real card numbers" notice.
 - Fruits are displayed as plain blocks (headings and paragraphs), NOT as bullet lists (`<ul>`/`<li>`).
 
 ## Structure
 - `app/` – pages and layout (Server Components by default); `app/globals.css` – global stylesheet
-- `components/` – shared UI pieces (SiteHeader, AddToCart, QuantityStepper, CheckoutView)
+- `components/` – shared UI pieces (SiteHeader, AddToCart, QuantityStepper, CheckoutView); `components/admin/` – admin forms and buttons
+- `app/admin/` – admin panel (Supabase Auth email+password, admins listed in the `admins` table); `(panel)/` group is guarded, `login/` is public; `app/admin/actions.ts` – server actions
+- `proxy.ts` – redirects signed-out /admin requests to login; `lib/admin.ts` – `requireAdmin()` guard + admin reads
 - `context/CartContext.tsx` – in-memory shopping cart shared across pages
 - `public/fruits/` – one SVG illustration per fruit
 - `data/fruits.ts` – the `Fruit` type and cached Supabase reads (`getFruits`, `getFruitById`)
@@ -32,6 +34,5 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - `npx tsc --noEmit` – type check
 
 ## Open items (to be decided with the user)
-- Admin panel (Phase 2): login, list, create, edit, delete, image upload. Needs approval.
-- Styling look: colors, fonts, layout (TBD; the stylesheet exists but is empty)
+- Admin styles live in the `.admin`-scoped section at the end of `app/globals.css` (modern light look); the public store stays brutalist
 - Additional pages (TBD)

@@ -39,7 +39,7 @@ export type Fruit = {
 };
 
 // Describes one row exactly as the database returns it (snake_case columns).
-type FruitRow = {
+export type FruitRow = {
   id: number;
   name: string;
   origin: string;
@@ -51,10 +51,10 @@ type FruitRow = {
 };
 
 // The database columns we ask for (everything the pages need).
-const COLUMNS = "id, name, origin, description, details, image_url, price, in_stock";
+export const COLUMNS = "id, name, origin, description, details, image_url, price, in_stock";
 
 // Converts a database row into the `Fruit` shape the pages use.
-function toFruit(row: FruitRow): Fruit {
+export function toFruit(row: FruitRow): Fruit {
   return {
     id: row.id,
     name: row.name,

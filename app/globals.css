@@ -690,3 +690,157 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+ * ADMIN PANEL (/admin/*)
+ * Modern, light, simple look. Everything is scoped under `.admin` (the
+ * wrapper in app/admin/layout.tsx) so it cannot change the public store's
+ * brutalist style above.
+ * ========================================================================== */
+
+/* Override the store's concrete background and monospace font on admin pages
+   only (`:has` selects the body that contains the admin wrapper). */
+body:has(.admin) {
+  background: #f6f7f9;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.admin {
+  /* Admin color variables: one indigo accent on neutral grays. */
+  --a-bg: #f6f7f9;
+  --a-card: #ffffff;
+  --a-line: #e4e7ec;
+  --a-text: #111827;
+  --a-muted: #6b7280;
+  --a-accent: #4f46e5;
+  --a-accent-dark: #4338ca;
+  --a-danger: #dc2626;
+  --a-radius: 12px;
+  color: var(--a-text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Top bar */
+.admin .admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: var(--a-card);
+  border-bottom: 1px solid var(--a-line);
+}
+.admin .admin-brand { font-weight: 700; color: var(--a-text); text-decoration: none; font-size: 1.05rem; }
+.admin .admin-bar-links { display: flex; align-items: center; gap: 16px; }
+.admin .admin-bar-links a { color: var(--a-muted); text-decoration: none; }
+.admin .admin-bar-links a:hover { color: var(--a-text); }
+
+/* Page area */
+.admin .admin-main { max-width: 1000px; margin: 0 auto; padding: 32px 24px 64px; }
+.admin .admin-loading { padding: 32px; color: var(--a-muted); }
+.admin .admin-center { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+.admin .admin-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.admin h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+.admin .admin-count { margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #eef0f4; color: var(--a-muted); font-size: 0.8rem; font-weight: 600; vertical-align: middle; }
+
+/* Cards */
+.admin .admin-card {
+  background: var(--a-card);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  padding: 24px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.admin .admin-login { width: 100%; max-width: 380px; display: grid; gap: 16px; }
+.admin .admin-form { display: grid; gap: 18px; max-width: 640px; }
+
+/* Buttons (also used on <a> links) */
+.admin .admin-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px 14px; border-radius: 8px;
+  border: 1px solid var(--a-line); background: var(--a-card); color: var(--a-text);
+  font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+/* Cancel the store's global button look (uppercase, hard shadow, press move)
+   so admin buttons stay soft and modern. */
+.admin .admin-btn {
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+}
+.admin .admin-btn:active:not(:disabled) { transform: none; box-shadow: none; }
+.admin .admin-btn:focus-visible,
+.admin .admin-field input:focus-visible { outline: 2px solid rgba(79, 70, 229, 0.5); outline-offset: 2px; }
+.admin .admin-btn:hover { background: #f3f4f6; color: var(--a-text); }
+.admin .admin-btn-primary:hover { color: #fff; }
+.admin .admin-btn-danger:hover { color: var(--a-danger); }
+.admin .admin-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.admin .admin-btn-primary { background: var(--a-accent); border-color: var(--a-accent); color: #fff; }
+.admin .admin-btn-primary:hover { background: var(--a-accent-dark); }
+.admin .admin-btn-danger { color: var(--a-danger); }
+.admin .admin-btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
+
+/* Form fields */
+.admin .admin-field { display: grid; gap: 6px; }
+.admin .admin-field > span { font-weight: 600; font-size: 0.85rem; }
+.admin .admin-field small { color: var(--a-muted); }
+.admin .admin-field input,
+.admin .admin-field textarea {
+  width: 100%; padding: 9px 12px; font: inherit; color: inherit;
+  border: 1px solid var(--a-line); border-radius: 8px; background: #fff;
+}
+.admin .admin-field input:focus,
+.admin .admin-field textarea:focus { outline: 2px solid rgba(79, 70, 229, 0.35); border-color: var(--a-accent); }
+.admin .admin-check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.admin .admin-actions { display: flex; gap: 10px; }
+.admin .admin-error { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.admin .admin-preview { border-radius: 10px; border: 1px solid var(--a-line); object-fit: cover; }
+
+/* Fruit table */
+.admin .admin-table-wrap { padding: 0; overflow-x: auto; }
+.admin .admin-table { width: 100%; border-collapse: collapse; }
+.admin .admin-table th { text-align: left; padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--a-muted); border-bottom: 1px solid var(--a-line); }
+.admin .admin-table td { padding: 12px 16px; border-bottom: 1px solid var(--a-line); vertical-align: middle; }
+.admin .admin-table tr:last-child td { border-bottom: none; }
+.admin .admin-table tbody tr:hover { background: #fafbfc; }
+.admin .admin-strong { font-weight: 600; }
+.admin .admin-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #eef0f4; display: block; }
+.admin .admin-row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.admin .admin-badge { padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.admin .admin-badge-ok { background: #dcfce7; color: #166534; }
+.admin .admin-badge-off { background: #f3f4f6; color: var(--a-muted); }
+
+/* ---- Admin: delete confirmation popup (components/admin/DeleteButton.tsx) ---- */
+/* The popup box. `<dialog>` is centered by the browser; we only style it. */
+.admin .admin-dialog {
+  position: relative;
+  width: min(92vw, 360px);
+  padding: 28px 24px 22px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-card);
+  color: var(--a-text);
+  box-shadow: 0 20px 50px rgba(16, 24, 40, 0.25);
+}
+/* The dimmed page behind the popup. */
+.admin .admin-dialog::backdrop { background: rgba(17, 24, 39, 0.45); }
+.admin .admin-dialog h2 { margin: 0 0 20px; font-size: 1.2rem; font-weight: 700; text-align: center; }
+/* The X in the upper right corner (plain round button, no store button look). */
+.admin .admin-dialog-x {
+  position: absolute; top: 10px; right: 10px;
+  width: 32px; height: 32px; padding: 0;
+  display: grid; place-items: center;
+  border: none; border-radius: 999px; box-shadow: none;
+  background: transparent; color: var(--a-muted);
+  font-size: 1.5rem; line-height: 1; letter-spacing: normal; text-transform: none;
+}
+.admin .admin-dialog-x:hover { background: #f3f4f6; color: var(--a-text); }
+.admin .admin-dialog-x:active:not(:disabled) { transform: none; box-shadow: none; }
+/* Cancel + Delete buttons side by side. */
+.admin .admin-dialog-actions { display: flex; justify-content: center; gap: 10px; }
+/* Solid red confirm button. */
+.admin .admin-btn-danger-solid { background: var(--a-danger); border-color: var(--a-danger); color: #fff; }
+.admin .admin-btn-danger-solid:hover { background: #b91c1c; color: #fff; }
