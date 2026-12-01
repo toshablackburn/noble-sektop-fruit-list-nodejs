@@ -31,6 +31,6 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - `npx tsc --noEmit` – type check
 
 ## Open items (to be decided with the user)
-- Database choice (TBD)
+- Database choice (TBD). Always ask the user which database to use; never pick one yourself or install database tooling (e.g. Supabase plugin) before they choose.
 - Styling look: colors, fonts, layout (TBD; the stylesheet exists but is empty)
 - Additional pages (TBD)
