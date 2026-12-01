@@ -96,6 +96,7 @@ export default async function FruitPage({ params }: PageProps<"/fruits/[id]">) {
           fruitName={fruit.name}
           inStock={fruit.inStock}
           maxQuantity={fruit.quantity}
+          price={fruit.price}
         />
       </section>
     </main>

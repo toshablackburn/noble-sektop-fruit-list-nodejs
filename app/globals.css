@@ -865,3 +865,11 @@ body:has(.admin) .site-header {
 .admin .admin-tab .admin-count { margin-left: 6px; }
 /* Amber badge: in stock but only a few left. */
 .admin .admin-badge-low { background: #fef3c7; color: #92400e; }
+
+/* ---- Product page: live total under the quantity stepper ---- */
+.add-to-cart-total {
+  /* Bold so the total stands out next to the quantity controls. */
+  margin: 0.75rem 0 0;
+  font-weight: bold;
+  font-size: 1.15rem;
+}

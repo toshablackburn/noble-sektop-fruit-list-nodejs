@@ -18,6 +18,8 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 // The shared quantity control.
 import QuantityStepper from "@/components/QuantityStepper";
+// Formats a number like 13 as "$13.00".
+import { formatPrice } from "@/lib/formatPrice";
 
 // What the product page gives to this component.
 type AddToCartProps = {
@@ -29,6 +31,8 @@ type AddToCartProps = {
   inStock: boolean;
   // How many are in stock; the cart can never hold more than this.
   maxQuantity: number;
+  // Price of one fruit in US dollars, used for the live total.
+  price: number;
 };
 
 // The add-to-cart component.
@@ -37,6 +41,7 @@ export default function AddToCart({
   fruitName,
   inStock,
   maxQuantity,
+  price,
 }: AddToCartProps) {
   // Quantity currently chosen in the stepper (starts at 1).
   const [quantity, setQuantity] = useState(1);
@@ -85,6 +90,11 @@ export default function AddToCart({
         label={fruitName}
         max={room}
       />
+      {/* Live total: chosen quantity x price. Worked out in whole cents so
+          decimals never drift (same method as the checkout page). */}
+      <p className="add-to-cart-total" aria-live="polite">
+        Total: {formatPrice((Math.round(price * 100) * chosen) / 100)}
+      </p>
       {/* Adds the chosen quantity to the cart and shows a confirmation */}
       <button
         type="button"
