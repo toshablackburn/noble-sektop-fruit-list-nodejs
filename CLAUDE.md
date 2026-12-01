@@ -32,6 +32,9 @@ An exotic-fruit selling website built with Next.js (App Router) and TypeScript.
 - `npm run dev` – start dev server at http://localhost:3000
 - `npm run lint` – lint
 - `npx tsc --noEmit` – type check
+- `npm run build` – production build (the same step Vercel runs)
+
+**Before every commit that will be pushed, run `npm run build` and make sure it succeeds** (plus lint and type check). The dev server only warns about problems that the production build treats as errors (for example, `usePathname()` outside `<Suspense>` with Cache Components), and a failed build means a failed Vercel deploy. Never push if the build fails.
 
 ## Open items (to be decided with the user)
 - Admin styles live in the `.admin`-scoped section at the end of `app/globals.css` (modern light look); the public store stays brutalist
