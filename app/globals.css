@@ -873,3 +873,46 @@ body:has(.admin) .site-header {
   font-weight: bold;
   font-size: 1.15rem;
 }
+
+/* ---- Header: spending budget and money left (components/SiteHeader.tsx) ---- */
+/* Budget box, remaining amount and cart link sit together on the right. */
+.site-header-right {
+  display: flex;
+  align-items: center;
+  /* Wrap onto a second line on narrow screens instead of overflowing. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+/* Label + number box on one line. */
+.budget {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.budget-input {
+  width: 6.5rem;
+  padding: 0.4rem 0.5rem;
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--light);
+  color: var(--black);
+  /* Same thick black outline and hard corners as the rest of the store. */
+  border: var(--border);
+  border-radius: 0;
+}
+/* Money left: bold black on the gray bar. */
+.budget-left {
+  font-weight: bold;
+  color: var(--black);
+}
+/* Over budget: a dark red slab with light text so it cannot be missed. */
+.budget-over {
+  font-weight: bold;
+  background: var(--red);
+  color: var(--light);
+  padding: 0.2rem 0.5rem;
+}

@@ -100,7 +100,7 @@ export default function AddToCart({
         type="button"
         className="button button-primary"
         onClick={() => {
-          addItem(fruitId, chosen, maxQuantity);
+          addItem(fruitId, chosen, price, maxQuantity);
           setJustAdded(chosen);
         }}
       >

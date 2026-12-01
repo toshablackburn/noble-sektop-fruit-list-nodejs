@@ -11,13 +11,18 @@
 
 // Next.js link component: navigates between pages without a full reload.
 import Link from "next/link";
-// Reads the cart so the header can show how many items are in it.
+// Reads the cart so the header can show how many items are in it, plus the
+// shopper's budget and how much of it is left.
 import { useCart } from "@/context/CartContext";
+// Formats a number like 13.5 as "$13.50".
+import { formatPrice } from "@/lib/formatPrice";
 
 // The header component, rendered once in app/layout.tsx.
 export default function SiteHeader() {
-  // Only the total number of items is needed here.
-  const { totalCount } = useCart();
+  // Item count, cart cost, and the budget (with its setter).
+  const { totalCount, totalCents, budget, setBudget } = useCart();
+  // Money left in cents: budget minus cart cost (negative = over budget).
+  const leftCents = budget === null ? null : Math.round(budget * 100) - totalCents;
   // Note: on /admin pages this header is hidden by a CSS rule in
   // app/globals.css (the admin panel has its own top bar). It is done in CSS
   // because reading the URL here would break the production build.
@@ -29,11 +34,44 @@ export default function SiteHeader() {
       <Link href="/" className="site-header-home">
         Exotic Fruit Store
       </Link>
-      {/* Cart link: goes straight to checkout; `button` class gives it the
-          same look (and drop shadow) as the other buttons. */}
-      <Link href="/checkout" className="button cart-link">
-        Cart ({totalCount})
-      </Link>
+      {/* Right side: budget box, how much is left, and the cart link. */}
+      <div className="site-header-right">
+        {/* Budget: how much the shopper wants to spend at most. Empty = none. */}
+        <label className="budget">
+          <span>Budget $</span>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            className="budget-input"
+            aria-label="Maximum amount you want to spend, in dollars"
+            // Show an empty box when no budget is set.
+            value={budget ?? ""}
+            onChange={(event) => {
+              const text = event.target.value;
+              // Empty box clears the budget; otherwise keep a number of 0 or more.
+              setBudget(text === "" ? null : Math.max(0, Number(text)));
+            }}
+          />
+        </label>
+        {/* Only shown once a budget is set. Left = plain bold text, over = red slab. */}
+        {leftCents !== null && (
+          <span
+            className={leftCents < 0 ? "budget-over" : "budget-left"}
+            role="status"
+          >
+            {leftCents < 0
+              ? `Over by ${formatPrice(-leftCents / 100)}`
+              : `Left: ${formatPrice(leftCents / 100)}`}
+          </span>
+        )}
+        {/* Cart link: goes straight to checkout; `button` class gives it the
+            same look (and drop shadow) as the other buttons. */}
+        <Link href="/checkout" className="button cart-link">
+          Cart ({totalCount})
+        </Link>
+      </div>
     </header>
   );
 }

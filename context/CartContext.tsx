@@ -30,6 +30,9 @@ export type CartItem = {
   fruitId: number;
   // How many of that fruit are in the cart.
   quantity: number;
+  // Price of one fruit (US dollars) when it was added. Used for the header's
+  // budget math; the checkout page shows live prices from the database.
+  price: number;
 };
 
 // Everything a component gets when it calls `useCart()`.
@@ -38,9 +41,16 @@ type CartContextValue = {
   items: CartItem[];
   // Total number of fruits in the cart (sum of all quantities).
   totalCount: number;
-  // Adds `quantity` of a fruit; adds to the existing line if there is one.
-  // `max` (optional) is how many are in stock; the line never goes above it.
-  addItem: (fruitId: number, quantity: number, max?: number) => void;
+  // What the whole cart costs, in cents (whole numbers avoid decimal drift).
+  totalCents: number;
+  // The most the shopper wants to spend, in dollars; null means no budget set.
+  budget: number | null;
+  // Sets or clears (null) the budget. Kept in memory only, like the cart.
+  setBudget: (budget: number | null) => void;
+  // Adds `quantity` of a fruit that costs `price` each; adds to the existing
+  // line if there is one. `max` (optional) is how many are in stock; the line
+  // never goes above it.
+  addItem: (fruitId: number, quantity: number, price: number, max?: number) => void;
   // Sets the exact quantity of a fruit that is already in the cart
   // (never above `max`, the number in stock, when given).
   setQuantity: (fruitId: number, quantity: number, max?: number) => void;
@@ -71,9 +81,11 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   // The cart contents; starts empty on every page load.
   const [items, setItems] = useState<CartItem[]>([]);
+  // The shopper's spending limit in dollars (null = none); resets on refresh.
+  const [budget, setBudget] = useState<number | null>(null);
 
   // Adds a fruit, or increases its quantity if it is already in the cart.
-  function addItem(fruitId: number, quantity: number, max?: number) {
+  function addItem(fruitId: number, quantity: number, price: number, max?: number) {
     // Use the "previous items" form so quick clicks never overwrite each other.
     setItems((previous) => {
       // Look for an existing line for this fruit.
@@ -82,12 +94,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         // Replace just that line, with the combined (and capped) quantity.
         return previous.map((item) =>
           item.fruitId === fruitId
-            ? { ...item, quantity: clampQuantity(item.quantity + quantity, max) }
+            ? { ...item, price, quantity: clampQuantity(item.quantity + quantity, max) }
             : item,
         );
       }
       // No line yet: add a new one at the end.
-      return [...previous, { fruitId, quantity: clampQuantity(quantity, max) }];
+      return [...previous, { fruitId, price, quantity: clampQuantity(quantity, max) }];
     });
   }
 
@@ -115,11 +127,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Add up all quantities for the number shown in the header.
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  // Cart cost in whole cents: each line is price x quantity.
+  const totalCents = items.reduce(
+    (sum, item) => sum + Math.round(item.price * 100) * item.quantity,
+    0,
+  );
 
   return (
     // Everything inside the provider can read this value with `useCart()`.
     <CartContext.Provider
-      value={{ items, totalCount, addItem, setQuantity, removeItem, clearCart }}
+      value={{
+        items,
+        totalCount,
+        totalCents,
+        budget,
+        setBudget,
+        addItem,
+        setQuantity,
+        removeItem,
+        clearCart,
+      }}
     >
       {children}
     </CartContext.Provider>
